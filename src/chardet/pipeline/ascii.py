@@ -24,16 +24,4 @@ def detect_ascii(data: bytes) -> DetectionResult | None:
     :param data: The raw byte data to examine.
     :returns: A :class:`DetectionResult` for ASCII, or ``None``.
     """
-    if not data:
-        return None
-    remainder = data.translate(None, ASCII_TEXT_BYTES)
-    if not remainder:
-        return DetectionResult(encoding="ascii", confidence=1.0, language=None)
-    # Check if the only non-allowed bytes are null separators
-    if remainder.replace(b"\x00", b""):
-        return None  # Non-null, non-ASCII bytes present
-    # All non-allowed bytes are nulls — accept if sparse enough
-    null_fraction = len(remainder) / len(data)
-    if null_fraction <= _MAX_NULL_FRACTION:
-        return DetectionResult(encoding="ascii", confidence=0.99, language=None)
-    return None
+    pass

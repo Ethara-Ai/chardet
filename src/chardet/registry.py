@@ -154,12 +154,7 @@ def get_candidates(
     :param exclude_encodings: If not ``None``, exclude encodings in this set.
     :returns: A tuple of matching :class:`EncodingInfo` entries.
     """
-    candidates = (enc for enc in REGISTRY.values() if enc.era & era)
-    if include_encodings is not None:
-        candidates = (enc for enc in candidates if enc.name in include_encodings)
-    if exclude_encodings is not None:
-        candidates = (enc for enc in candidates if enc.name not in exclude_encodings)
-    return tuple(candidates)
+    pass
 
 
 # Era assignments match chardet 6.0.0's chardet/metadata/charsets.py
@@ -827,11 +822,7 @@ def _validate_encoding(name: str, param_name: str) -> str:
     :returns: The canonical encoding name.
     :raises ValueError: If the encoding name is unknown.
     """
-    canonical = lookup_encoding(name)
-    if canonical is None:
-        msg = f"Unknown encoding {name!r} in {param_name}"
-        raise ValueError(msg)
-    return canonical
+    pass
 
 
 def normalize_encodings(
@@ -845,10 +836,4 @@ def normalize_encodings(
     :returns: A frozenset of canonical encoding names, or ``None``.
     :raises ValueError: If any encoding name is unknown.
     """
-    if encodings is None:
-        return None
-    result = frozenset(_validate_encoding(name, param_name) for name in encodings)
-    if not result:
-        msg = f"{param_name} must not be empty; omit the argument or pass None to disable filtering"
-        raise ValueError(msg)
-    return result
+    pass

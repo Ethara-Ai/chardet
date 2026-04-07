@@ -78,11 +78,7 @@ def encode_text(text: str, codec_name: str) -> bytes | None:
     ASCII-normalized form where substitutions have already handled most
     characters.
     """
-    try:
-        result = text.encode(codec_name, errors="ignore")
-        return result if len(result) > 10 else None
-    except (LookupError, UnicodeEncodeError, UnicodeDecodeError):
-        return None
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -94,17 +90,7 @@ def add_html_samples(
     texts: list[str], count: int = 20, charset: str = "utf-8"
 ) -> list[str]:
     """Wrap some text samples in HTML to train on markup patterns."""
-    html_samples = []
-    for i, text in enumerate(texts[:count]):
-        snippet = text[:500]
-        html = (
-            f"<!DOCTYPE html>\n<html>\n<head>\n"
-            f'<meta charset="{charset}">\n<title>Article {i}</title>\n'
-            f"</head>\n<body>\n<h1>Article {i}</h1>\n"
-            f"<p>{snippet}</p>\n</body>\n</html>"
-        )
-        html_samples.append(html)
-    return html_samples
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -116,11 +102,7 @@ def compute_bigram_frequencies(
     encoded_samples: list[bytes],
 ) -> dict[tuple[int, int], int]:
     """Count byte bigram frequencies across all samples."""
-    counts: dict[tuple[int, int], int] = collections.Counter()
-    for data in encoded_samples:
-        for b1, b2 in itertools.pairwise(data):
-            counts[(b1, b2)] += 1
-    return dict(counts)
+    pass
 
 
 def normalize_and_prune(
@@ -136,136 +118,28 @@ def normalize_and_prune(
     that global normalization crushes because ASCII bigrams dominate by
     orders of magnitude.
     """
-    if not freqs:
-        return {}
-
-    max_count = max(freqs.values())
-    if max_count == 0:
-        return {}
-
-    result: dict[tuple[int, int], int] = {}
-    for pair, count in freqs.items():
-        weight = int(round(count / max_count * 255))
-        if weight >= min_weight:
-            result[pair] = weight
-        elif (pair[0] >= 0x80 or pair[1] >= 0x80) and count >= 300:
-            result[pair] = 1
-    return result
+    pass
 
 
 def deserialize_models(
     input_path: Path,
 ) -> dict[str, dict[tuple[int, int], int]]:
     """Load existing models from binary format (v1 or v2)."""
-    if not input_path.is_file():
-        return {}
-
-    data = input_path.read_bytes()
-
-    if not data:
-        return {}
-
-    # Detect format version by magic bytes
-    if data[:4] == b"CMD2":
-        return _deserialize_v2(data)
-    return _deserialize_v1(data)
+    pass
 
 
 def _deserialize_v1(
     data: bytes,
 ) -> dict[str, dict[tuple[int, int], int]]:
     """Load models from v1 sparse binary format."""
-    models: dict[str, dict[tuple[int, int], int]] = {}
-    try:
-        offset = 0
-        (num_encodings,) = struct.unpack_from("!I", data, offset)
-        offset += 4
-
-        if num_encodings > 10_000:
-            msg = f"Corrupt models file: num_encodings={num_encodings} exceeds limit"
-            raise ValueError(msg)
-
-        for _ in range(num_encodings):
-            (name_len,) = struct.unpack_from("!I", data, offset)
-            offset += 4
-            name = data[offset : offset + name_len].decode("utf-8")
-            offset += name_len
-            (num_entries,) = struct.unpack_from("!I", data, offset)
-            offset += 4
-
-            bigrams: dict[tuple[int, int], int] = {}
-            for _ in range(num_entries):
-                b1, b2, weight = struct.unpack_from("!BBB", data, offset)
-                offset += 3
-                bigrams[(b1, b2)] = weight
-            models[name] = bigrams
-    except (struct.error, UnicodeDecodeError) as e:
-        msg = f"Corrupt models file: {e}"
-        raise ValueError(msg) from e
-
-    if offset != len(data):
-        msg = f"Corrupt models file: {len(data) - offset} trailing bytes"
-        raise ValueError(msg)
-
-    return models
+    pass
 
 
 def _deserialize_v2(
     data: bytes,
 ) -> dict[str, dict[tuple[int, int], int]]:
     """Load models from v2 dense zlib-compressed format."""
-    try:
-        offset = 4  # skip "CMD2" magic
-        (num_models,) = struct.unpack_from("!I", data, offset)
-        offset += 4
-
-        if num_models > 10_000:
-            msg = f"Corrupt models file: num_models={num_models} exceeds limit"
-            raise ValueError(msg)
-
-        names: list[str] = []
-        for _ in range(num_models):
-            (name_len,) = struct.unpack_from("!I", data, offset)
-            offset += 4
-            if name_len > 256:
-                msg = f"Corrupt models file: name_len={name_len} exceeds 256"
-                raise ValueError(msg)
-            name = data[offset : offset + name_len].decode("utf-8")
-            offset += name_len
-            offset += 8  # skip norm (float64), not needed for sparse dict output
-            names.append(name)
-
-        dobj = zlib.decompressobj()
-        blob = dobj.decompress(data[offset:])
-        if dobj.unused_data:
-            msg = f"Corrupt models file: {len(dobj.unused_data)} trailing bytes"
-            raise ValueError(msg)
-        expected_size = num_models * 65536
-        if len(blob) != expected_size:
-            msg = (
-                f"Corrupt models file: decompressed size {len(blob)} "
-                f"!= expected {expected_size}"
-            )
-            raise ValueError(msg)
-
-        models: dict[str, dict[tuple[int, int], int]] = {}
-        for i, name in enumerate(names):
-            base = i * 65536
-            bigrams: dict[tuple[int, int], int] = {}
-            for idx in range(65536):
-                weight = blob[base + idx]
-                if weight > 0:
-                    bigrams[(idx >> 8, idx & 0xFF)] = weight
-            models[name] = bigrams
-
-    except zlib.error as e:
-        msg = f"Corrupt models file: {e}"
-        raise ValueError(msg) from e
-    except (struct.error, UnicodeDecodeError) as e:
-        msg = f"Corrupt models file: {e}"
-        raise ValueError(msg) from e
-
-    return models
+    pass
 
 
 def serialize_models(
@@ -273,47 +147,12 @@ def serialize_models(
     output_path: Path,
 ) -> int:
     """Serialize all models to v2 binary format (dense + zlib). Returns file size."""
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    sorted_names = sorted(models.keys())
-
-    # Build header: magic + num_models + per-model name and norm
-    header = b"CMD2"
-    header += struct.pack("!I", len(sorted_names))
-
-    tables = bytearray()
-    for name in sorted_names:
-        bigrams = models[name]
-        name_bytes = name.encode("utf-8")
-
-        # Expand sparse dict to dense 65536-byte table and compute L2 norm
-        table = bytearray(65536)
-        sq_sum = 0
-        for (b1, b2), weight in bigrams.items():
-            table[(b1 << 8) | b2] = weight
-            sq_sum += weight * weight
-        norm = math.sqrt(sq_sum)
-
-        header += struct.pack("!I", len(name_bytes)) + name_bytes
-        header += struct.pack("!d", norm)
-        tables.extend(table)
-
-    compressed = zlib.compress(bytes(tables), 9)
-
-    with output_path.open("wb") as f:
-        f.write(header)
-        f.write(compressed)
-
-    return output_path.stat().st_size
+    pass
 
 
 def verify_codec(codec_name: str) -> bool:
     """Verify a Python codec exists and can encode."""
-    try:
-        codecs.lookup(codec_name)
-        return True
-    except LookupError:
-        return False
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -326,12 +165,7 @@ def _count_cached_texts(cache_dir: Path, lang: str, max_samples: int) -> int:
 
     Capped at *max_samples* to reflect what training actually uses.
     """
-    total = 0
-    for source in ("culturax", "madlad400", "wikipedia"):
-        d = cache_dir / source / lang
-        if d.is_dir():
-            total += sum(1 for f in d.iterdir() if f.suffix == ".txt")
-    return min(total, max_samples)
+    pass
 
 
 def _write_training_metadata(
@@ -346,41 +180,7 @@ def _write_training_metadata(
     The YAML is written manually (no PyYAML dependency) since the structure
     is flat enough to emit directly.
     """
-    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-    lines: list[str] = [
-        f'training_date: "{timestamp}"',
-        f"max_samples: {max_samples}",
-        "models:",
-    ]
-
-    for model_key in sorted(models):
-        bigram_count = len(models[model_key])
-        # Model keys use "lang/encoding" format
-        parts = model_key.split("/", 1)
-        if len(parts) == 2:
-            lang, encoding = parts
-        else:
-            # Fallback for old flat-format keys (just encoding name)
-            lang = "unknown"
-            encoding = parts[0]
-
-        samples_used = _count_cached_texts(cache_dir, lang, max_samples)
-
-        lines.append(f"  {model_key}:")
-        lines.append(f"    language: {lang}")
-        lines.append(f"    encoding: {encoding}")
-        lines.append(f"    samples_used: {samples_used}")
-        lines.append(f"    bigram_entries: {bigram_count}")
-        stats = lang_stats.get(lang, SourceStats())
-        lines.append("    sources:")
-        lines.append(f"      culturax: {stats.culturax}")
-        lines.append(f"      madlad400: {stats.madlad400}")
-        lines.append(f"      wikipedia: {stats.wikipedia}")
-        lines.append(f"    test_articles_excluded: {stats.excluded}")
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -409,51 +209,7 @@ def _build_one_model(
     tuple of (model_key, bigrams_or_None, sample_count, total_encoded_bytes)
 
     """
-    model_key = f"{lang}/{enc_name}"
-
-    # Load texts from disk cache only (never download in workers).
-    # The download phase in main() must complete before workers start.
-    if lang not in _worker_text_cache:
-        # Load from all source caches (culturax, madlad400, wikipedia)
-        texts: list[str] = []
-        for source in ("culturax", "madlad400", "wikipedia"):
-            source_dir = cache_dir / source / lang
-            texts.extend(load_cached_articles(source_dir, max_samples - len(texts)))
-            if len(texts) >= max_samples:
-                break
-        _worker_text_cache[lang] = texts[:max_samples]
-    texts = _worker_text_cache[lang]
-
-    if not texts:
-        return (model_key, None, 0, 0)
-
-    # Add HTML-wrapped samples
-    html_samples = add_html_samples(texts, charset=enc_name)
-    all_texts = list(texts) + html_samples
-
-    # Prepare substitutions for this encoding
-    subs = get_substitutions(enc_name, [lang])
-
-    # Normalize, substitute, and encode all texts
-    encoded: list[bytes] = []
-    for text in all_texts:
-        text = normalize_text(text, enc_name)
-        text = apply_substitutions(text, subs)
-        result = encode_text(text, codec)
-        if result is not None:
-            encoded.append(result)
-
-    if not encoded:
-        return (model_key, None, len(all_texts), 0)
-
-    # Compute raw bigram frequencies (normalization happens later in main)
-    freqs = compute_bigram_frequencies(encoded)
-
-    if not freqs:
-        return (model_key, None, len(encoded), sum(len(e) for e in encoded))
-
-    total_bytes = sum(len(e) for e in encoded)
-    return (model_key, freqs, len(encoded), total_bytes)
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -539,7 +295,7 @@ def main() -> None:
     # normal Python shutdown, so we force-exit via os._exit as a last resort.
     def cleanup():
         """Kill all threads and subprocesses on exit."""
-        os._exit(0)
+        pass
 
     atexit.register(cleanup)
     signal.signal(signal.SIGTERM, lambda s, f: cleanup())
@@ -612,10 +368,7 @@ def main() -> None:
         print(f"=== Downloading texts ({args.download_workers} threads) ===")
 
         def _fetch(lang: str) -> tuple[str, int, SourceStats]:
-            texts, stats = get_texts_multi(
-                lang, args.max_samples, cache_dir, exclusions
-            )
-            return lang, len(texts), stats
+            pass
 
         pool = concurrent.futures.ThreadPoolExecutor(
             max_workers=args.download_workers,

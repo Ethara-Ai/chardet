@@ -18,21 +18,7 @@ def _print_result(
     result: DetectionDict, label: str, *, minimal: bool, language: bool
 ) -> None:
     """Print a detection result to stdout."""
-    if minimal:
-        if language:
-            iso = result["language"] or "und"
-            print(f"{result['encoding']} {iso}")
-        else:
-            print(result["encoding"])
-    elif language:
-        iso = result["language"] or "und"
-        name = ISO_TO_LANGUAGE.get(iso, iso).title()
-        print(
-            f"{label}: {result['encoding']} {iso} ({name}) "
-            f"with confidence {result['confidence']}"
-        )
-    else:
-        print(f"{label}: {result['encoding']} with confidence {result['confidence']}")
+    pass
 
 
 def main(argv: list[str] | None = None) -> None:

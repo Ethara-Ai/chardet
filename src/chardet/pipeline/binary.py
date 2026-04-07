@@ -21,10 +21,4 @@ def is_binary(data: bytes, max_bytes: int = DEFAULT_MAX_BYTES) -> bool:
     :param max_bytes: Maximum number of bytes to scan.
     :returns: ``True`` if the data is classified as binary.
     """
-    data = data[:max_bytes]
-    if not data:
-        return False
-
-    clean = data.translate(None, _BINARY_DELETE)
-    binary_count = len(data) - len(clean)
-    return binary_count / len(data) > _BINARY_THRESHOLD
+    pass

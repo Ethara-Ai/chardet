@@ -17,14 +17,4 @@ def filter_by_validity(
     :param candidates: Encoding candidates to validate.
     :returns: The subset of *candidates* that can decode *data*.
     """
-    if not data:
-        return candidates
-
-    valid = []
-    for enc in candidates:
-        try:
-            data.decode(enc.name, errors="strict")
-            valid.append(enc)
-        except (UnicodeDecodeError, LookupError):
-            continue
-    return tuple(valid)
+    pass

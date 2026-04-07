@@ -50,8 +50,7 @@ def main() -> None:
         # Use should_rename_legacy for backward compat with older chardet
         # versions in compare_detectors (prefer_superset doesn't exist in 7.0.1).
         def detect(data: bytes) -> tuple[str | None, str | None]:
-            r = chardet.detect(data, encoding_era=era, should_rename_legacy=True)
-            return r["encoding"], r["language"]
+            pass
 
     elif args.detector == "chardet":
         # Old chardet (< 6.0) — no encoding_era support.
@@ -68,13 +67,7 @@ def main() -> None:
         )
 
         def detect(data: bytes) -> tuple[str | None, str | None]:
-            if _has_rename:
-                r = chardet.detect(data, should_rename_legacy=True)
-            else:
-                r = chardet.detect(data)
-            if r is None:
-                return None, None
-            return r["encoding"], r.get("language")
+            pass
 
     elif args.detector == "charade":
         t0 = time.perf_counter()
@@ -83,10 +76,7 @@ def main() -> None:
         import_time = time.perf_counter() - t0
 
         def detect(data: bytes) -> tuple[str | None, str | None]:
-            r = charade.detect(data)
-            if r is None:
-                return None, None
-            return r["encoding"], r.get("language")
+            pass
 
     elif args.detector == "cchardet":
         t0 = time.perf_counter()
@@ -95,7 +85,7 @@ def main() -> None:
         import_time = time.perf_counter() - t0
 
         def detect(data: bytes) -> tuple[str | None, str | None]:
-            return cchardet.detect(data)["encoding"], None
+            pass
 
     else:
         t0 = time.perf_counter()
@@ -104,8 +94,7 @@ def main() -> None:
         import_time = time.perf_counter() - t0
 
         def detect(data: bytes) -> tuple[str | None, str | None]:
-            r = charset_normalizer.detect(data)
-            return r["encoding"], r["language"]
+            pass
 
     # Warm-up: first detect() call may trigger lazy initialization.
     # Time it separately so compare_detectors.py can report it as "1st detect".
@@ -121,11 +110,7 @@ def main() -> None:
         def _detect_one(
             item: tuple[str | None, str | None, Path, bytes],
         ) -> tuple[str | None, str | None, Path, str | None, str | None, float]:
-            enc, lang, fp, data = item
-            ft0 = time.perf_counter()
-            detected, detected_language = detect(data)
-            file_elapsed = time.perf_counter() - ft0
-            return enc, lang, fp, detected, detected_language, file_elapsed
+            pass
 
         results_for_json: list[dict] = []
         t_total_start = time.perf_counter()

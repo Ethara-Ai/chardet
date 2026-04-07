@@ -38,32 +38,7 @@ def _analyze_shift_jis(
 
     Returns (pair_ratio, mb_bytes, lead_diversity).
     """
-    lead_count = 0
-    valid_count = 0
-    mb = 0
-    leads: set[int] = set()
-    i = 0
-    length = len(data)
-    while i < length:
-        b = data[i]
-        if (0x81 <= b <= 0x9F) or (0xE0 <= b <= 0xEF):
-            lead_count += 1
-            if i + 1 < length:
-                trail = data[i + 1]
-                if (0x40 <= trail <= 0x7E) or (0x80 <= trail <= 0xFC):
-                    valid_count += 1
-                    leads.add(b)
-                    # Lead is always > 0x7F; trail may or may not be
-                    mb += 1
-                    if trail > 0x7F:
-                        mb += 1
-                    i += 2
-                    continue
-            i += 1
-        else:
-            i += 1
-    ratio = valid_count / lead_count if lead_count > 0 else 0.0
-    return ratio, mb, len(leads)
+    pass
 
 
 def _analyze_cp932(
@@ -79,32 +54,7 @@ def _analyze_cp932(
 
     Returns (pair_ratio, mb_bytes, lead_diversity).
     """
-    lead_count = 0
-    valid_count = 0
-    mb = 0
-    leads: set[int] = set()
-    i = 0
-    length = len(data)
-    while i < length:
-        b = data[i]
-        if (0x81 <= b <= 0x9F) or (0xE0 <= b <= 0xFC):
-            lead_count += 1
-            if i + 1 < length:
-                trail = data[i + 1]
-                if (0x40 <= trail <= 0x7E) or (0x80 <= trail <= 0xFC):
-                    valid_count += 1
-                    leads.add(b)
-                    # Lead is always > 0x7F; trail may or may not be
-                    mb += 1
-                    if trail > 0x7F:
-                        mb += 1
-                    i += 2
-                    continue
-            i += 1
-        else:
-            i += 1
-    ratio = valid_count / lead_count if lead_count > 0 else 0.0
-    return ratio, mb, len(leads)
+    pass
 
 
 def _analyze_euc_jp(
@@ -118,51 +68,7 @@ def _analyze_euc_jp(
 
     Returns (pair_ratio, mb_bytes, lead_diversity).
     """
-    lead_count = 0
-    valid_count = 0
-    mb = 0
-    leads: set[int] = set()
-    i = 0
-    length = len(data)
-    while i < length:
-        b = data[i]
-        if b == 0x8E:
-            # SS2 sequence
-            lead_count += 1
-            if i + 1 < length and 0xA1 <= data[i + 1] <= 0xDF:
-                valid_count += 1
-                leads.add(b)
-                mb += 2
-                i += 2
-                continue
-            i += 1
-        elif b == 0x8F:
-            # SS3 sequence
-            lead_count += 1
-            if (
-                i + 2 < length
-                and 0xA1 <= data[i + 1] <= 0xFE
-                and 0xA1 <= data[i + 2] <= 0xFE
-            ):
-                valid_count += 1
-                leads.add(b)
-                mb += 3
-                i += 3
-                continue
-            i += 1
-        elif 0xA1 <= b <= 0xFE:
-            lead_count += 1
-            if i + 1 < length and 0xA1 <= data[i + 1] <= 0xFE:
-                valid_count += 1
-                leads.add(b)
-                mb += 2
-                i += 2
-                continue
-            i += 1
-        else:
-            i += 1
-    ratio = valid_count / lead_count if lead_count > 0 else 0.0
-    return ratio, mb, len(leads)
+    pass
 
 
 def _analyze_euc_kr(
@@ -174,27 +80,7 @@ def _analyze_euc_kr(
 
     Returns (pair_ratio, mb_bytes, lead_diversity).
     """
-    lead_count = 0
-    valid_count = 0
-    mb = 0
-    leads: set[int] = set()
-    i = 0
-    length = len(data)
-    while i < length:
-        b = data[i]
-        if 0xA1 <= b <= 0xFE:
-            lead_count += 1
-            if i + 1 < length and 0xA1 <= data[i + 1] <= 0xFE:
-                valid_count += 1
-                leads.add(b)
-                mb += 2
-                i += 2
-                continue
-            i += 1
-        else:
-            i += 1
-    ratio = valid_count / lead_count if lead_count > 0 else 0.0
-    return ratio, mb, len(leads)
+    pass
 
 
 def _analyze_cp949(
@@ -211,36 +97,7 @@ def _analyze_cp949(
 
     Returns (pair_ratio, mb_bytes, lead_diversity).
     """
-    lead_count = 0
-    valid_count = 0
-    mb = 0
-    leads: set[int] = set()
-    i = 0
-    length = len(data)
-    while i < length:
-        b = data[i]
-        if (0x81 <= b <= 0xC8) or (0xCA <= b <= 0xFD):
-            lead_count += 1
-            if i + 1 < length:
-                trail = data[i + 1]
-                if (
-                    (0x41 <= trail <= 0x5A)
-                    or (0x61 <= trail <= 0x7A)
-                    or (0x81 <= trail <= 0xFE)
-                ):
-                    valid_count += 1
-                    leads.add(b)
-                    # Lead is always > 0x7F; trail may or may not be
-                    mb += 1
-                    if trail > 0x7F:
-                        mb += 1
-                    i += 2
-                    continue
-            i += 1
-        else:
-            i += 1
-    ratio = valid_count / lead_count if lead_count > 0 else 0.0
-    return ratio, mb, len(leads)
+    pass
 
 
 def _analyze_gb18030(
@@ -256,40 +113,7 @@ def _analyze_gb18030(
 
     Returns (pair_ratio, mb_bytes, lead_diversity).
     """
-    lead_count = 0
-    valid_count = 0
-    mb = 0
-    leads: set[int] = set()
-    i = 0
-    length = len(data)
-    while i < length:
-        b = data[i]
-        if 0x81 <= b <= 0xFE:
-            lead_count += 1
-            # Try 4-byte first (byte2 in 0x30-0x39 distinguishes from 2-byte)
-            if (
-                i + 3 < length
-                and 0x30 <= data[i + 1] <= 0x39
-                and 0x81 <= data[i + 2] <= 0xFE
-                and 0x30 <= data[i + 3] <= 0x39
-            ):
-                valid_count += 1
-                leads.add(b)
-                mb += 2  # bytes 0 and 2 are non-ASCII
-                i += 4
-                continue
-            # 2-byte GB2312: Lead 0xA1-0xF7, Trail 0xA1-0xFE
-            if 0xA1 <= b <= 0xF7 and i + 1 < length and 0xA1 <= data[i + 1] <= 0xFE:
-                valid_count += 1
-                leads.add(b)
-                mb += 2  # both bytes are > 0x7F
-                i += 2
-                continue
-            i += 1
-        else:
-            i += 1
-    ratio = valid_count / lead_count if lead_count > 0 else 0.0
-    return ratio, mb, len(leads)
+    pass
 
 
 def _analyze_big5(
@@ -301,32 +125,7 @@ def _analyze_big5(
 
     Returns (pair_ratio, mb_bytes, lead_diversity).
     """
-    lead_count = 0
-    valid_count = 0
-    mb = 0
-    leads: set[int] = set()
-    i = 0
-    length = len(data)
-    while i < length:
-        b = data[i]
-        if 0xA1 <= b <= 0xF9:
-            lead_count += 1
-            if i + 1 < length:
-                trail = data[i + 1]
-                if (0x40 <= trail <= 0x7E) or (0xA1 <= trail <= 0xFE):
-                    valid_count += 1
-                    leads.add(b)
-                    # Lead is always > 0x7F; trail may or may not be
-                    mb += 1
-                    if trail > 0x7F:
-                        mb += 1
-                    i += 2
-                    continue
-            i += 1
-        else:
-            i += 1
-    ratio = valid_count / lead_count if lead_count > 0 else 0.0
-    return ratio, mb, len(leads)
+    pass
 
 
 def _analyze_big5hkscs(
@@ -343,32 +142,7 @@ def _analyze_big5hkscs(
 
     Returns (pair_ratio, mb_bytes, lead_diversity).
     """
-    lead_count = 0
-    valid_count = 0
-    mb = 0
-    leads: set[int] = set()
-    i = 0
-    length = len(data)
-    while i < length:
-        b = data[i]
-        if 0x87 <= b <= 0xFE:
-            lead_count += 1
-            if i + 1 < length:
-                trail = data[i + 1]
-                if (0x40 <= trail <= 0x7E) or (0xA1 <= trail <= 0xFE):
-                    valid_count += 1
-                    leads.add(b)
-                    # Lead is always > 0x7F; trail may or may not be
-                    mb += 1
-                    if trail > 0x7F:
-                        mb += 1
-                    i += 2
-                    continue
-            i += 1
-        else:
-            i += 1
-    ratio = valid_count / lead_count if lead_count > 0 else 0.0
-    return ratio, mb, len(leads)
+    pass
 
 
 def _analyze_johab(
@@ -381,32 +155,7 @@ def _analyze_johab(
 
     Returns (pair_ratio, mb_bytes, lead_diversity).
     """
-    lead_count = 0
-    valid_count = 0
-    mb = 0
-    leads: set[int] = set()
-    i = 0
-    length = len(data)
-    while i < length:
-        b = data[i]
-        if (0x84 <= b <= 0xD3) or (0xD8 <= b <= 0xDE) or (0xE0 <= b <= 0xF9):
-            lead_count += 1
-            if i + 1 < length:
-                trail = data[i + 1]
-                if (0x31 <= trail <= 0x7E) or (0x91 <= trail <= 0xFE):
-                    valid_count += 1
-                    leads.add(b)
-                    if b > 0x7F:
-                        mb += 1
-                    if trail > 0x7F:
-                        mb += 1
-                    i += 2
-                    continue
-            i += 1
-        else:
-            i += 1
-    ratio = valid_count / lead_count if lead_count > 0 else 0.0
-    return ratio, mb, len(leads)
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -429,15 +178,7 @@ def _get_analysis(
     data: bytes, name: str, ctx: PipelineContext
 ) -> tuple[float, int, int] | None:
     """Return cached analysis or compute and cache it."""
-    cached = ctx.analysis_cache.get(name)
-    if cached is not None:
-        return cached
-    analyzer = _ANALYZERS.get(name)
-    if analyzer is None:
-        return None
-    result = analyzer(data)
-    ctx.analysis_cache[name] = result
-    return result
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -458,14 +199,7 @@ def compute_structural_score(
     :param ctx: Pipeline context for caching analysis results.
     :returns: A structural fit score between 0.0 and 1.0.
     """
-    if not data or not encoding_info.is_multibyte:
-        return 0.0
-
-    result = _get_analysis(data, encoding_info.name, ctx)
-    if result is None:
-        return 0.0
-
-    return result[0]  # pair_ratio
+    pass
 
 
 def compute_multibyte_byte_coverage(
@@ -487,24 +221,7 @@ def compute_multibyte_byte_coverage(
         to compute from *data*.
     :returns: A coverage ratio between 0.0 and 1.0.
     """
-    if not data or not encoding_info.is_multibyte:
-        return 0.0
-
-    result = _get_analysis(data, encoding_info.name, ctx)
-    if result is None:
-        return 0.0
-
-    mb_bytes = result[1]
-
-    non_ascii = (
-        non_ascii_count
-        if non_ascii_count is not None
-        else len(data) - len(data.translate(None, HIGH_BYTES))
-    )
-    if non_ascii == 0:
-        return 0.0
-
-    return mb_bytes / non_ascii
+    pass
 
 
 def compute_lead_byte_diversity(
@@ -521,9 +238,4 @@ def compute_lead_byte_diversity(
     :param ctx: Pipeline context for caching analysis results.
     :returns: The number of distinct lead byte values found.
     """
-    if not data or not encoding_info.is_multibyte:
-        return 0
-    result = _get_analysis(data, encoding_info.name, ctx)
-    if result is None:
-        return 256  # Unknown encoding -- don't gate
-    return result[2]  # lead_diversity
+    pass

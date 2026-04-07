@@ -360,57 +360,14 @@ def get_substitutions(charset_name: str, langs: list[str]) -> dict[str, str]:
     Characters the encoding supports natively are left intact so training
     data preserves their actual byte patterns.
     """
-    subs = dict(_UNIVERSAL_SUBSTITUTIONS)
-
-    upper = charset_name.upper()
-    if upper in ("CP720", "CP864", "ISO-8859-6"):
-        subs.update(_ARABIC_SUBSTITUTIONS)
-    # Farsi-specific letters for encodings that only support basic Arabic
-    if "fa" in langs and upper in ("CP720", "ISO-8859-6"):
-        subs.update(_FARSI_SUBSTITUTIONS)
-    # CP1256 supports most Farsi letters but NOT Farsi YEH
-    if "fa" in langs and upper == "CP1256":
-        subs.update(_CP1256_FARSI_SUBSTITUTIONS)
-    # Arabic presentation forms for legacy encodings that store positional
-    # forms instead of standard Arabic letters
-    if upper in ("CP1006", "CP864"):
-        subs.update(_ARABIC_PRESENTATION_FORM_SUBSTITUTIONS)
-    if upper == "CP866":
-        subs.update(_CP866_SUBSTITUTIONS)
-    # Romanian comma-below → cedilla for all encodings except ISO-8859-16
-    if "ro" in langs and upper != "ISO-8859-16":
-        subs.update(_ROMANIAN_CEDILLA_SUBSTITUTIONS)
-
-    # Validate codec upfront — a bad charset_name is a caller bug
-    codecs.lookup(charset_name)
-
-    # Filter: only keep substitutions for unencodable characters.
-    # Applies uniformly to all tables — if the encoding can represent a
-    # character natively, its actual byte pattern is informative signal.
-    filtered = {}
-    for char, replacement in subs.items():
-        try:
-            char.encode(charset_name, errors="strict")
-        except UnicodeEncodeError:
-            filtered[char] = replacement
-
-    return filtered
+    pass
 
 
 def normalize_text(text: str, charset_name: str) -> str:
     """Clean and normalize text for encoding into a legacy charset."""
-    # Collapse repeated whitespace
-    text = re.sub(r"(\s)\1+", r"\1", text)
-    # Vietnamese decomposition for Windows-1258
-    if charset_name.upper() in ("WINDOWS-1258", "CP1258"):
-        nfc = unicodedata.normalize("NFC", text)
-        text = "".join(_VIETNAMESE_DECOMPOSITION.get(c, c) for c in nfc)
-    return text
+    pass
 
 
 def apply_substitutions(text: str, subs: dict[str, str]) -> str:
     """Apply character substitutions to make text encodable in legacy charsets."""
-    for old, new in subs.items():
-        if old in text:
-            text = text.replace(old, new)
-    return text
+    pass

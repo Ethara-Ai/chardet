@@ -33,26 +33,7 @@ def _detect_pep263(data: bytes) -> DetectionResult | None:
     :param data: The raw byte data to scan.
     :returns: A :class:`DetectionResult` with confidence 0.95, or ``None``.
     """
-    # PEP 263 requires a '#' comment marker on line 1 or 2.
-    if b"#" not in data[:200]:
-        return None
-    # Extract first two lines only.
-    first_two_lines = b"\n".join(data.split(b"\n", 2)[:2])
-    match = _PEP263_RE.search(first_two_lines)
-    if match:
-        try:
-            raw_name = match.group(1).decode("ascii").strip()
-        except (UnicodeDecodeError, ValueError):
-            return None
-        encoding = lookup_encoding(raw_name)
-        if encoding is not None and _validate_bytes(data, encoding):
-            return DetectionResult(
-                encoding=encoding,
-                confidence=DETERMINISTIC_CONFIDENCE,
-                language=None,
-                mime_type="text/x-python",
-            )
-    return None
+    pass
 
 
 def detect_markup_charset(data: bytes) -> DetectionResult | None:
@@ -68,29 +49,7 @@ def detect_markup_charset(data: bytes) -> DetectionResult | None:
     :param data: The raw byte data to scan.
     :returns: A :class:`DetectionResult` with confidence 0.95, or ``None``.
     """
-    if not data:
-        return None
-
-    head = data[:_SCAN_LIMIT]
-
-    for pattern in (_XML_ENCODING_RE, _HTML5_CHARSET_RE, _HTML4_CONTENT_TYPE_RE):
-        match = pattern.search(head)
-        if match:
-            try:
-                raw_name = match.group(1).decode("ascii").strip()
-            except (UnicodeDecodeError, ValueError):
-                continue
-            encoding = lookup_encoding(raw_name)
-            if encoding is not None and _validate_bytes(data, encoding):
-                mime_type = "text/xml" if pattern is _XML_ENCODING_RE else "text/html"
-                return DetectionResult(
-                    encoding=encoding,
-                    confidence=DETERMINISTIC_CONFIDENCE,
-                    language=None,
-                    mime_type=mime_type,
-                )
-
-    return _detect_pep263(data)
+    pass
 
 
 def _validate_bytes(data: bytes, encoding: str) -> bool:
@@ -100,8 +59,4 @@ def _validate_bytes(data: bytes, encoding: str) -> bool:
     full 200 kB input just to verify a charset declaration found in the
     header.
     """
-    try:
-        data[:_SCAN_LIMIT].decode(encoding)
-    except (UnicodeDecodeError, LookupError):
-        return False
-    return True
+    pass

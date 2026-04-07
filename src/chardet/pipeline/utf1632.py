@@ -66,9 +66,7 @@ def _is_null_separator_pattern(data: bytes, null_frac: float) -> bool:
     When both conditions are met, the nulls are likely field separators
     (e.g. ``find -print0``), not UTF-16 encoding artifacts.
     """
-    if null_frac >= _NULL_SEPARATOR_MAX_FRACTION:
-        return False
-    return not data.translate(None, _NULL_SEPARATOR_ALLOWED)
+    pass
 
 
 def detect_utf1632_patterns(data: bytes) -> DetectionResult | None:
@@ -79,18 +77,7 @@ def detect_utf1632_patterns(data: bytes) -> DetectionResult | None:
     :param data: The raw byte data to examine.
     :returns: A :class:`DetectionResult` if a strong pattern is found, or ``None``.
     """
-    sample = data[:_SAMPLE_SIZE]
-
-    if len(sample) < _MIN_BYTES_UTF16:
-        return None
-
-    # Check UTF-32 first (more specific pattern)
-    result = _check_utf32(sample)
-    if result is not None:
-        return result
-
-    # Then check UTF-16
-    return _check_utf16(sample)
+    pass
 
 
 def _check_utf32(data: bytes) -> DetectionResult | None:
@@ -104,49 +91,7 @@ def _check_utf32(data: bytes) -> DetectionResult | None:
     - UTF-32-BE: the second byte is also 0x00
     - UTF-32-LE: the third byte is also 0x00
     """
-    # Trim to a multiple of 4 bytes (like _check_utf16 trims to even length)
-    trimmed_len = len(data) - (len(data) % 4)
-    if trimmed_len < _MIN_BYTES_UTF32:
-        return None
-    data = data[:trimmed_len]
-
-    num_units = trimmed_len // 4
-
-    # UTF-32-BE: first byte of each 4-byte unit must be 0x00
-    be_first_null = sum(1 for i in range(0, len(data), 4) if data[i] == 0)
-    # Second byte is 0x00 for BMP characters (the vast majority of text)
-    be_second_null = sum(1 for i in range(0, len(data), 4) if data[i + 1] == 0)
-
-    if be_first_null == num_units and be_second_null / num_units > 0.5:
-        try:
-            text = data.decode("utf-32-be")
-            if _looks_like_text(text):
-                return DetectionResult(
-                    encoding="utf-32-be",
-                    confidence=DETERMINISTIC_CONFIDENCE,
-                    language=None,
-                )
-        except UnicodeDecodeError:
-            pass
-
-    # UTF-32-LE: last byte of each 4-byte unit must be 0x00
-    le_last_null = sum(1 for i in range(3, len(data), 4) if data[i] == 0)
-    # Third byte is 0x00 for BMP characters
-    le_third_null = sum(1 for i in range(2, len(data), 4) if data[i] == 0)
-
-    if le_last_null == num_units and le_third_null / num_units > 0.5:
-        try:
-            text = data.decode("utf-32-le")
-            if _looks_like_text(text):
-                return DetectionResult(
-                    encoding="utf-32-le",
-                    confidence=DETERMINISTIC_CONFIDENCE,
-                    language=None,
-                )
-        except UnicodeDecodeError:
-            pass
-
-    return None
+    pass
 
 
 def _check_utf16(data: bytes) -> DetectionResult | None:
@@ -165,81 +110,12 @@ def _check_utf16(data: bytes) -> DetectionResult | None:
     every other byte is null), we disambiguate by decoding both ways and
     comparing text-quality scores.
     """
-    sample_len = min(len(data), _SAMPLE_SIZE)
-    sample_len -= sample_len % 2
-    if sample_len < _MIN_BYTES_UTF16:  # pragma: no cover - caller checks length
-        return None
-
-    num_units = sample_len // 2
-
-    # Count null bytes in even positions (UTF-16-BE high byte for ASCII)
-    be_null_count = sum(1 for i in range(0, sample_len, 2) if data[i] == 0)
-    # Count null bytes in odd positions (UTF-16-LE high byte for ASCII)
-    le_null_count = sum(1 for i in range(1, sample_len, 2) if data[i] == 0)
-
-    be_frac = be_null_count / num_units
-    le_frac = le_null_count / num_units
-
-    candidates: list[tuple[str, float]] = []
-    if le_frac >= _UTF16_MIN_NULL_FRACTION and not _is_null_separator_pattern(
-        data[:sample_len], le_frac
-    ):
-        candidates.append(("utf-16-le", le_frac))
-    if be_frac >= _UTF16_MIN_NULL_FRACTION and not _is_null_separator_pattern(
-        data[:sample_len], be_frac
-    ):
-        candidates.append(("utf-16-be", be_frac))
-
-    if not candidates:
-        return None
-
-    # If only one candidate, validate and return
-    if len(candidates) == 1:
-        encoding = candidates[0][0]
-        try:
-            text = data[:sample_len].decode(encoding)
-            if _looks_like_text(text):
-                return DetectionResult(
-                    encoding=encoding,
-                    confidence=DETERMINISTIC_CONFIDENCE,
-                    language=None,
-                )
-        except UnicodeDecodeError:
-            pass
-        return None
-
-    # Both candidates matched (common for Latin-heavy text where every other
-    # byte is null).  Decode both and pick the one with higher text quality.
-    best_encoding: str | None = None
-    best_quality = -1.0
-
-    for encoding, _ in candidates:
-        try:
-            text = data[:sample_len].decode(encoding)
-        except UnicodeDecodeError:
-            continue
-        quality = _text_quality(text)
-        if quality > best_quality:
-            best_quality = quality
-            best_encoding = encoding
-
-    if best_encoding is not None and best_quality >= _MIN_TEXT_QUALITY:
-        return DetectionResult(
-            encoding=best_encoding,
-            confidence=DETERMINISTIC_CONFIDENCE,
-            language=None,
-        )
-
-    return None
+    pass
 
 
 def _looks_like_text(text: str) -> bool:
     """Quick check: is decoded text mostly printable characters."""
-    if not text:
-        return False
-    sample = text[:500]
-    printable = sum(1 for c in sample if c.isprintable() or c in "\n\r\t")
-    return printable / len(sample) > _MIN_PRINTABLE_FRACTION
+    pass
 
 
 def _text_quality(text: str, limit: int = 500) -> float:
@@ -262,41 +138,4 @@ def _text_quality(text: str, limit: int = 500) -> float:
     * Rejection: returns -1.0 if >10% control characters or >20% combining
       marks (category ``M*``).
     """
-    sample = text[:limit]
-    n = len(sample)
-    if n == 0:  # pragma: no cover - callers always pass non-empty text
-        return -1.0
-
-    letters = 0
-    marks = 0
-    spaces = 0
-    controls = 0
-    ascii_letters = 0
-
-    for c in sample:
-        cat = unicodedata.category(c)
-        if cat[0] == "L":
-            letters += 1
-            if ord(c) < 128:
-                ascii_letters += 1
-        elif cat[0] == "M":
-            marks += 1
-        elif cat == "Zs" or c in "\n\r\t":
-            spaces += 1
-        elif cat[0] == "C":
-            controls += 1
-
-    # Reject data with many control characters or combining marks
-    if controls / n > 0.1:
-        return -1.0
-    if marks / n > 0.2:
-        return -1.0
-
-    score = letters / n
-    # ASCII letters strongly indicate correct endianness
-    score += (ascii_letters / n) * 0.5
-    # Real text usually contains some whitespace
-    if n > 20 and spaces > 0:
-        score += 0.1
-
-    return score
+    pass

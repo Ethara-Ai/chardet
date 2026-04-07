@@ -107,147 +107,37 @@ def decode_byte(enc: str, byte_val: int) -> str | None:
 
     Returns the decoded character or None if the byte is not valid.
     """
-    try:
-        return bytes([byte_val]).decode(enc)
-    except (UnicodeDecodeError, ValueError):
-        return None
+    pass
 
 
 def build_printable_map(enc: str) -> dict[int, str | None]:
     """Build a mapping of byte -> decoded character for all printable bytes."""
-    return {b: decode_byte(enc, b) for b in PRINTABLE_BYTES}
+    pass
 
 
 def is_multibyte_group(group: tuple[str, ...]) -> bool:
     """Check if any encoding in the group is a multi-byte encoding."""
-    return any(e.lower() in MULTI_BYTE_ENCODINGS for e in group)
+    pass
 
 
 def compare_single_byte_pair(enc_a: str, enc_b: str) -> None:
     """Compare two single-byte encodings at the byte level."""
-    map_a = build_printable_map(enc_a)
-    map_b = build_printable_map(enc_b)
-
-    # Single pass: classify each printable byte
-    different_bytes = []
-    only_in_a = []
-    only_in_b = []
-    decodable_a = 0
-    for b in PRINTABLE_BYTES:
-        ca = map_a[b]
-        cb = map_b[b]
-        if ca is not None:
-            decodable_a += 1
-        if ca is not None and cb is not None and ca != cb:
-            different_bytes.append((b, ca, cb))
-        elif ca is not None and cb is None:
-            only_in_a.append((b, ca))
-        elif ca is None and cb is not None:
-            only_in_b.append((b, cb))
-
-    # Determine relationship
-    if not different_bytes and not only_in_a and not only_in_b:
-        # All printable bytes decode identically
-        print(f"  {enc_a} = {enc_b}  (identical for all printable bytes)")
-        print(f"    All {decodable_a} printable byte mappings are identical.")
-        return
-
-    if not different_bytes and not only_in_a and only_in_b:
-        # A is a subset of B (B decodes everything A does, plus more)
-        print(f"  {enc_a} is a SUBSET of {enc_b}  ({enc_a} < {enc_b})")
-        print(
-            f"    {enc_b} has {len(only_in_b)} extra byte(s) that {enc_a} cannot decode:"
-        )
-        for b, c in only_in_b[:10]:
-            print(f"      0x{b:02X} -> {c!r} (U+{ord(c):04X} {_char_name(c)})")
-        if len(only_in_b) > 10:
-            print(f"      ... and {len(only_in_b) - 10} more")
-        return
-
-    if not different_bytes and only_in_a and not only_in_b:
-        # B is a subset of A
-        print(f"  {enc_a} is a SUPERSET of {enc_b}  ({enc_a} > {enc_b})")
-        print(
-            f"    {enc_a} has {len(only_in_a)} extra byte(s) that {enc_b} cannot decode:"
-        )
-        for b, c in only_in_a[:10]:
-            print(f"      0x{b:02X} -> {c!r} (U+{ord(c):04X} {_char_name(c)})")
-        if len(only_in_a) > 10:
-            print(f"      ... and {len(only_in_a) - 10} more")
-        return
-
-    # Neither is a superset of the other
-    print(f"  {enc_a} != {enc_b}  (NEITHER is a superset)")
-
-    if different_bytes:
-        print(f"    {len(different_bytes)} byte(s) decode to DIFFERENT characters:")
-        for b, ca, cb in different_bytes[:15]:
-            name_a = _char_name(ca)
-            name_b = _char_name(cb)
-            print(
-                f"      0x{b:02X}: {enc_a}={ca!r} (U+{ord(ca):04X} {name_a})"
-                f"  vs  {enc_b}={cb!r} (U+{ord(cb):04X} {name_b})"
-            )
-        if len(different_bytes) > 15:
-            print(f"      ... and {len(different_bytes) - 15} more")
-
-    if only_in_a:
-        print(f"    {len(only_in_a)} byte(s) only decodable in {enc_a}:")
-        for b, c in only_in_a[:5]:
-            print(f"      0x{b:02X} -> {c!r} (U+{ord(c):04X} {_char_name(c)})")
-        if len(only_in_a) > 5:
-            print(f"      ... and {len(only_in_a) - 5} more")
-
-    if only_in_b:
-        print(f"    {len(only_in_b)} byte(s) only decodable in {enc_b}:")
-        for b, c in only_in_b[:5]:
-            print(f"      0x{b:02X} -> {c!r} (U+{ord(c):04X} {_char_name(c)})")
-        if len(only_in_b) > 5:
-            print(f"      ... and {len(only_in_b) - 5} more")
+    pass
 
 
 def _char_name(c: str) -> str:
     """Get the Unicode name for a character, or UNKNOWN."""
-    import unicodedata  # noqa: PLC0415
-
-    try:
-        return unicodedata.name(c)
-    except ValueError:
-        return "UNKNOWN"
+    pass
 
 
 def report_multibyte_pair(enc_a: str, enc_b: str) -> None:
     """Report the known relationship for a multi-byte encoding pair."""
-    key = (enc_a.lower(), enc_b.lower())
-    rev_key = (enc_b.lower(), enc_a.lower())
-
-    if key in KNOWN_MULTIBYTE_RELATIONSHIPS:
-        print(f"  {enc_a} <-> {enc_b}: {KNOWN_MULTIBYTE_RELATIONSHIPS[key]}")
-    elif rev_key in KNOWN_MULTIBYTE_RELATIONSHIPS:
-        print(f"  {enc_a} <-> {enc_b}: {KNOWN_MULTIBYTE_RELATIONSHIPS[rev_key]}")
-    else:
-        print(
-            f"  {enc_a} <-> {enc_b}: No known relationship documented (needs research)"
-        )
+    pass
 
 
 def verify_group(group: tuple[str, ...]) -> None:
     """Verify all pairs in an equivalence group."""
-    # Validate that Python knows these encodings
-    for enc in group:
-        try:
-            codecs.lookup(enc)
-        except LookupError:
-            print(f"  WARNING: Python does not recognize encoding '{enc}' - skipping")
-            return
-
-    multibyte = is_multibyte_group(group)
-
-    for enc_a, enc_b in combinations(group, 2):
-        if multibyte:
-            report_multibyte_pair(enc_a, enc_b)
-        else:
-            compare_single_byte_pair(enc_a, enc_b)
+    pass
 
 
 def main() -> None:

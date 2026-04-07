@@ -55,7 +55,7 @@ def main() -> None:
         era = EncodingEra.ALL if args.encoding_era == "all" else EncodingEra.MODERN_WEB
 
         def detect(data: bytes) -> str | None:
-            return chardet.detect(data, encoding_era=era)["encoding"]
+            pass
 
     elif args.detector == "chardet":
         import chardet  # noqa: PLC0415
@@ -63,7 +63,7 @@ def main() -> None:
         after_import, _ = tracemalloc.get_traced_memory()
 
         def detect(data: bytes) -> str | None:
-            return chardet.detect(data)["encoding"]
+            pass
 
     elif args.detector == "cchardet":
         import cchardet  # noqa: PLC0415
@@ -71,7 +71,7 @@ def main() -> None:
         after_import, _ = tracemalloc.get_traced_memory()
 
         def detect(data: bytes) -> str | None:
-            return cchardet.detect(data)["encoding"]
+            pass
 
     else:
         from charset_normalizer import from_bytes  # noqa: PLC0415
@@ -79,9 +79,7 @@ def main() -> None:
         after_import, _ = tracemalloc.get_traced_memory()
 
         def detect(data: bytes) -> str | None:
-            r = from_bytes(data)
-            best = r.best()
-            return best.encoding if best else None
+            pass
 
     # Run detection over all files (slow under tracemalloc, but needed for peak)
     for _enc, _lang, _fp, data in all_data:

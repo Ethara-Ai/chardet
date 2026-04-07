@@ -21,13 +21,7 @@ def _decode_byte_table(codec_name: str) -> list[str | None]:
     Returns a list of 256 entries. Each entry is the decoded character,
     or None if the byte is not decodable.
     """
-    table: list[str | None] = []
-    for b in range(256):
-        try:
-            table.append(bytes([b]).decode(codec_name))
-        except (UnicodeDecodeError, LookupError):
-            table.append(None)
-    return table
+    pass
 
 
 def _compute_pairwise_similarity(
@@ -39,14 +33,7 @@ def _compute_pairwise_similarity(
     Returns (similarity_ratio, distinguishing_bytes) where similarity is
     the fraction of byte positions that decode to the same character.
     """
-    same = 0
-    diff_bytes: list[int] = []
-    for b in range(256):
-        if table_a[b] == table_b[b]:
-            same += 1
-        else:
-            diff_bytes.append(b)
-    return same / 256, frozenset(diff_bytes)
+    pass
 
 
 def compute_confusion_groups(
@@ -58,55 +45,7 @@ def compute_confusion_groups(
     share more than ``threshold`` fraction of their byte mappings.
     Only single-byte encodings are considered.
     """
-    # Collect single-byte encodings with valid codecs
-    single_byte = []
-    for enc in REGISTRY.values():
-        if enc.is_multibyte:
-            continue
-        try:
-            codecs.lookup(enc.name)
-            single_byte.append(enc)
-        except LookupError:
-            continue
-
-    # Compute byte tables
-    tables: dict[str, list[str | None]] = {}
-    for enc in single_byte:
-        tables[enc.name] = _decode_byte_table(enc.name)
-
-    # Build adjacency: which encodings are similar
-    adjacency: dict[str, set[str]] = {enc.name: set() for enc in single_byte}
-    names = [enc.name for enc in single_byte]
-
-    for i, name_a in enumerate(names):
-        for name_b in names[i + 1 :]:
-            sim, _ = _compute_pairwise_similarity(tables[name_a], tables[name_b])
-            if sim >= threshold:
-                adjacency[name_a].add(name_b)
-                adjacency[name_b].add(name_a)
-
-    # Transitive closure via BFS to form groups
-    visited: set[str] = set()
-    groups: list[frozenset[str]] = []
-    for name in names:
-        if name in visited or not adjacency[name]:
-            continue
-        # BFS
-        group: set[str] = set()
-        queue = [name]
-        while queue:
-            current = queue.pop()
-            if current in visited:
-                continue
-            visited.add(current)
-            group.add(current)
-            queue.extend(
-                neighbor for neighbor in adjacency[current] if neighbor not in visited
-            )
-        if len(group) > 1:
-            groups.append(frozenset(group))
-
-    return groups
+    pass
 
 
 def compute_distinguishing_maps(
@@ -118,43 +57,7 @@ def compute_distinguishing_maps(
     - diff_bytes: frozenset of byte values that decode differently
     - categories: {byte_val: (cat_a, cat_b)} Unicode general categories
     """
-    # Collect single-byte encodings with valid codecs
-    single_byte = []
-    for enc in REGISTRY.values():
-        if enc.is_multibyte:
-            continue
-        try:
-            codecs.lookup(enc.name)
-            single_byte.append(enc)
-        except LookupError:
-            continue
-
-    # Compute byte tables
-    tables: dict[str, list[str | None]] = {}
-    for enc in single_byte:
-        tables[enc.name] = _decode_byte_table(enc.name)
-
-    names = [enc.name for enc in single_byte]
-    result: DistinguishingMaps = {}
-
-    for i, name_a in enumerate(names):
-        for name_b in names[i + 1 :]:
-            sim, diff_bytes = _compute_pairwise_similarity(
-                tables[name_a], tables[name_b]
-            )
-            if sim < threshold:
-                continue
-            # Build category map for distinguishing bytes
-            categories: dict[int, tuple[str, str]] = {}
-            for b in diff_bytes:
-                char_a = tables[name_a][b]
-                char_b = tables[name_b][b]
-                cat_a = unicodedata.category(char_a) if char_a else "Cn"
-                cat_b = unicodedata.category(char_b) if char_b else "Cn"
-                categories[b] = (cat_a, cat_b)
-            result[(name_a, name_b)] = (diff_bytes, categories)
-
-    return result
+    pass
 
 
 def serialize_confusion_data(maps: DistinguishingMaps, output_path: Path) -> int:
@@ -175,36 +78,9 @@ def serialize_confusion_data(maps: DistinguishingMaps, output_path: Path) -> int
 
     Returns file size in bytes.
     """
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open("wb") as f:
-        f.write(struct.pack("!H", len(maps)))
-        for (name_a, name_b), (diff_bytes, categories) in sorted(maps.items()):
-            a_bytes = name_a.encode("utf-8")
-            b_bytes = name_b.encode("utf-8")
-            f.write(struct.pack("!B", len(a_bytes)))
-            f.write(a_bytes)
-            f.write(struct.pack("!B", len(b_bytes)))
-            f.write(b_bytes)
-            sorted_diffs = sorted(diff_bytes)
-            f.write(struct.pack("!B", len(sorted_diffs)))
-            for bv in sorted_diffs:
-                cat_a, cat_b = categories[bv]
-                f.write(
-                    struct.pack(
-                        "!BBB",
-                        bv,
-                        _CATEGORY_TO_INT.get(cat_a, 29),
-                        _CATEGORY_TO_INT.get(cat_b, 29),
-                    )
-                )
-    return output_path.stat().st_size
+    pass
 
 
 def deserialize_confusion_data(input_path: Path) -> DistinguishingMaps:
     """Load confusion group data from binary format."""
-    from chardet.pipeline.confusion import (  # noqa: PLC0415
-        deserialize_confusion_data_from_bytes,
-    )
-
-    data = input_path.read_bytes()
-    return deserialize_confusion_data_from_bytes(data)
+    pass

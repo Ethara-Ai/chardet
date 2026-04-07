@@ -26,29 +26,7 @@ def check_overlap(
 
     Returns list of (training_file, fingerprint) tuples for overlapping articles.
     """
-    test_fingerprints = build_exclusion_set(test_data_dir)
-    if not test_fingerprints:
-        return []
-
-    overlaps: list[tuple[str, str]] = []
-
-    for source in ("culturax", "madlad400", "wikipedia"):
-        source_dir = cache_dir / source
-        if not source_dir.is_dir():
-            continue
-        for lang_dir in sorted(source_dir.iterdir()):
-            if not lang_dir.is_dir():
-                continue
-            for article_file in sorted(lang_dir.iterdir()):
-                if article_file.suffix != ".txt":
-                    continue
-                text = article_file.read_text(encoding="utf-8")
-                fp = fingerprint_text(text)
-                if fp in test_fingerprints:
-                    rel_path = f"{source}/{lang_dir.name}/{article_file.name}"
-                    overlaps.append((rel_path, fp))
-
-    return overlaps
+    pass
 
 
 def main() -> None:

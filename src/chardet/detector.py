@@ -128,16 +128,7 @@ class UniversalDetector:
         :raises ValueError: If called after :meth:`close` without a
             :meth:`reset`.
         """
-        if self._closed:
-            msg = "feed() called after close() without reset()"
-            raise ValueError(msg)
-        if self._done:
-            return
-        remaining = self._max_bytes - len(self._buffer)
-        if remaining > 0:
-            self._buffer.extend(byte_str[:remaining])
-        if len(self._buffer) >= self._max_bytes:
-            self._done = True
+        pass
 
     def close(self) -> DetectionDict:
         """Finalize detection and return the best result.
@@ -147,42 +138,18 @@ class UniversalDetector:
         :returns: A dictionary with keys ``"encoding"``, ``"confidence"``,
             and ``"language"``.
         """
-        if not self._closed:
-            self._closed = True
-            data = bytes(self._buffer)
-            results = run_pipeline(
-                data,
-                self._encoding_era,
-                max_bytes=self._max_bytes,
-                include_encodings=self._include_encodings,
-                exclude_encodings=self._exclude_encodings,
-                no_match_encoding=self._no_match_encoding,
-                empty_input_encoding=self._empty_input_encoding,
-            )
-            self._result = results[0]
-            self._done = True
-        return self.result
+        pass
 
     def reset(self) -> None:
         """Reset the detector to its initial state for reuse."""
-        self._buffer = bytearray()
-        self._done = False
-        self._closed = False
-        self._result = None
+        pass
 
     @property
     def done(self) -> bool:
         """Whether detection is complete and no more data is needed."""
-        return self._done
+        pass
 
     @property
     def result(self) -> DetectionDict:
         """The current best detection result."""
-        if self._result is not None:
-            d = self._result.to_dict()
-            if self._prefer_superset:
-                apply_preferred_superset(d)
-            if self._compat_names:
-                apply_compat_names(d)
-            return d
-        return _NONE_RESULT.to_dict()
+        pass

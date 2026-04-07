@@ -143,22 +143,12 @@ WIKIPEDIA_LANG_MAP: dict[str, str] = {
 
 def load_cached_articles(cache_dir: Path, max_articles: int) -> list[str]:
     """Load cached articles from per-file storage."""
-    if not cache_dir.is_dir():
-        return []
-    texts: list[str] = []
-    for p in sorted(cache_dir.iterdir()):
-        if p.suffix != ".txt":
-            continue
-        if len(texts) >= max_articles:
-            break
-        texts.append(p.read_text(encoding="utf-8"))
-    return texts
+    pass
 
 
 def save_article(cache_dir: Path, index: int, text: str) -> None:
     """Save a single article to the per-file cache."""
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    (cache_dir / f"{index:06d}.txt").write_text(text, encoding="utf-8")
+    pass
 
 
 _SENTINEL_FILE = ".exclusion_set_hash"
@@ -166,26 +156,17 @@ _SENTINEL_FILE = ".exclusion_set_hash"
 
 def _hash_exclusion_set(exclusions: frozenset[str]) -> str:
     """Compute a deterministic hash of the exclusion set."""
-    combined = "\n".join(sorted(exclusions))
-    return hashlib.sha256(combined.encode("utf-8")).hexdigest()
+    pass
 
 
 def write_cache_sentinel(cache_dir: Path, exclusions: frozenset[str]) -> None:
     """Write the exclusion set hash to a sentinel file."""
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    (cache_dir / _SENTINEL_FILE).write_text(
-        _hash_exclusion_set(exclusions) + "\n",
-        encoding="utf-8",
-    )
+    pass
 
 
 def check_cache_validity(cache_dir: Path, exclusions: frozenset[str]) -> bool:
     """Check if the cached data matches the current exclusion set."""
-    sentinel = cache_dir / _SENTINEL_FILE
-    if not sentinel.is_file():
-        return False
-    stored = sentinel.read_text(encoding="utf-8").strip()
-    return stored == _hash_exclusion_set(exclusions)
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -218,43 +199,7 @@ def _stream_from_hf(  # noqa: PLR0913
     Returns ``(accepted_texts, skipped_count)`` where ``skipped_count`` is the
     number of articles excluded by fingerprint or index.
     """
-    from datasets import load_dataset  # noqa: PLC0415
-
-    try:
-        if data_files is not None:
-            ds = load_dataset(
-                dataset, data_files=data_files, split=split, streaming=True
-            )
-        else:
-            ds = load_dataset(dataset, config, split=split, streaming=True)
-    except Exception as exc:
-        print(f"  WARNING: Could not load {dataset} ({config}): {exc}")
-        return [], 0
-
-    new_texts: list[str] = []
-    skipped = 0
-    try:
-        for stream_idx, example in enumerate(ds):
-            if stream_idx < resume_stream_index:
-                continue
-            if len(new_texts) >= needed:
-                break
-            text = example.get(text_field, "")
-            if not text or len(text) <= 100:
-                continue
-            if is_excluded(
-                text, exclusions, source=source_name, stream_index=stream_idx
-            ):
-                skipped += 1
-                continue
-            save_article(cache_dir, start_index + len(new_texts), text)
-            new_texts.append(text)
-    except Exception as exc:
-        print(f"  WARNING: Error streaming {dataset} ({config}): {exc}")
-
-    if skipped:
-        print(f"    Skipped {skipped} excluded articles from {source_name}")
-    return new_texts, skipped
+    pass
 
 
 def _count_cached_files(cache_dir: Path) -> int:
@@ -266,9 +211,7 @@ def _count_cached_files(cache_dir: Path) -> int:
     re-streamed and re-excluded. This is a performance inefficiency, not a
     correctness issue — excluded articles are always re-skipped.
     """
-    if not cache_dir.is_dir():
-        return 0
-    return sum(1 for f in cache_dir.iterdir() if f.suffix == ".txt")
+    pass
 
 
 def get_culturax_texts(
@@ -281,34 +224,7 @@ def get_culturax_texts(
 
     Returns (texts, skipped_count).
     """
-    source_cache = cache_dir / "culturax" / lang
-    cached = load_cached_articles(source_cache, needed)
-    if len(cached) >= needed:
-        return cached[:needed], 0
-
-    remaining = needed - len(cached)
-    resume_idx = _count_cached_files(source_cache)
-    print(f"  CulturaX ({lang}): have {len(cached)}, need {remaining} more...")
-
-    new_texts, skipped = _stream_from_hf(
-        dataset=CULTURAX_DATASET,
-        config=lang,
-        split="train",
-        text_field="text",
-        source_name="culturax",
-        needed=remaining,
-        cache_dir=source_cache,
-        exclusions=exclusions,
-        start_index=len(cached),
-        resume_stream_index=resume_idx,
-    )
-
-    result = cached + new_texts
-    if new_texts:
-        print(
-            f"  CulturaX ({lang}): cached {len(new_texts)} new (total: {len(result)})"
-        )
-    return result, skipped
+    pass
 
 
 def get_madlad_texts(
@@ -321,43 +237,7 @@ def get_madlad_texts(
 
     Returns (texts, skipped_count).
     """
-    madlad_lang = MADLAD_LANG_MAP.get(lang)
-    if madlad_lang is None:
-        print(f"  MADLAD-400 ({lang}): no language mapping, skipping")
-        return [], 0
-
-    source_cache = cache_dir / "madlad400" / lang
-    cached = load_cached_articles(source_cache, needed)
-    if len(cached) >= needed:
-        return cached[:needed], 0
-
-    remaining = needed - len(cached)
-    resume_idx = _count_cached_files(source_cache)
-    print(f"  MADLAD-400 ({lang}): have {len(cached)}, need {remaining} more...")
-
-    # MADLAD-400 doesn't support per-language configs; use data_files globs
-    new_texts, skipped = _stream_from_hf(
-        dataset=MADLAD_DATASET,
-        config=None,
-        split="clean",
-        text_field="text",
-        source_name="madlad400",
-        needed=remaining,
-        cache_dir=source_cache,
-        exclusions=exclusions,
-        start_index=len(cached),
-        resume_stream_index=resume_idx,
-        data_files={
-            "clean": f"data/{madlad_lang}/{madlad_lang}_clean_*.jsonl.gz",
-        },
-    )
-
-    result = cached + new_texts
-    if new_texts:
-        print(
-            f"  MADLAD-400 ({lang}): cached {len(new_texts)} new (total: {len(result)})"
-        )
-    return result, skipped
+    pass
 
 
 def get_wikipedia_texts(
@@ -370,39 +250,7 @@ def get_wikipedia_texts(
 
     Returns (texts, skipped_count).
     """
-    config = WIKIPEDIA_LANG_MAP.get(lang)
-    if config is None:
-        print(f"  Wikipedia ({lang}): no language mapping, skipping")
-        return [], 0
-
-    source_cache = cache_dir / "wikipedia" / lang
-    cached = load_cached_articles(source_cache, needed)
-    if len(cached) >= needed:
-        return cached[:needed], 0
-
-    remaining = needed - len(cached)
-    resume_idx = _count_cached_files(source_cache)
-    print(f"  Wikipedia ({lang}): have {len(cached)}, need {remaining} more...")
-
-    new_texts, skipped = _stream_from_hf(
-        dataset=WIKIPEDIA_DATASET,
-        config=config,
-        split="train",
-        text_field="text",
-        source_name="wikipedia",
-        needed=remaining,
-        cache_dir=source_cache,
-        exclusions=exclusions,
-        start_index=len(cached),
-        resume_stream_index=resume_idx,
-    )
-
-    result = cached + new_texts
-    if new_texts:
-        print(
-            f"  Wikipedia ({lang}): cached {len(new_texts)} new (total: {len(result)})"
-        )
-    return result, skipped
+    pass
 
 
 @dataclass
@@ -432,22 +280,4 @@ def get_texts(
     Priority order: CulturaX -> MADLAD-400 -> Wikipedia.
     Returns (texts, stats) where stats tracks per-source article counts.
     """
-    stats = SourceStats()
-    texts, skipped = get_culturax_texts(lang, max_samples, cache_dir, exclusions)
-    stats.culturax = len(texts)
-    stats.excluded += skipped
-    if len(texts) < max_samples:
-        madlad, skipped = get_madlad_texts(
-            lang, max_samples - len(texts), cache_dir, exclusions
-        )
-        stats.madlad400 = len(madlad)
-        stats.excluded += skipped
-        texts += madlad
-    if len(texts) < max_samples:
-        wiki, skipped = get_wikipedia_texts(
-            lang, max_samples - len(texts), cache_dir, exclusions
-        )
-        stats.wikipedia = len(wiki)
-        stats.excluded += skipped
-        texts += wiki
-    return texts, stats
+    pass

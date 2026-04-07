@@ -19,19 +19,4 @@ def score_candidates(
     :param candidates: Encoding candidates to evaluate.
     :returns: A list of :class:`DetectionResult` sorted by confidence.
     """
-    if not data or not candidates:
-        return []
-
-    profile = BigramProfile(data)
-    scores: list[tuple[str, float, str | None]] = []
-
-    for enc in candidates:
-        s, lang = score_best_language(data, enc.name, profile=profile)
-        if s > 0.0:
-            scores.append((enc.name, s, lang))
-
-    scores.sort(key=lambda x: x[1], reverse=True)
-    return [
-        DetectionResult(encoding=name, confidence=s, language=lang)
-        for name, s, lang in scores
-    ]
+    pass

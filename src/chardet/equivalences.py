@@ -107,10 +107,7 @@ PREFERRED_SUPERSET: dict[str, str] = {
 
 def _remap_encoding(result: DetectionDict, mapping: dict[str, str]) -> DetectionDict:
     """Replace the encoding name using *mapping*, modifying *result* in-place."""
-    enc = result.get("encoding")
-    if isinstance(enc, str):
-        result["encoding"] = mapping.get(enc, enc)
-    return result
+    pass
 
 
 def apply_preferred_superset(
@@ -124,7 +121,7 @@ def apply_preferred_superset(
     :param result: A detection result dict containing an ``"encoding"`` key.
     :returns: The same *result* dict, modified in-place.
     """
-    return _remap_encoding(result, PREFERRED_SUPERSET)
+    pass
 
 
 # Deprecated alias — kept for external consumers.
@@ -186,7 +183,7 @@ def apply_compat_names(
     :param result: A detection result dict containing an ``"encoding"`` key.
     :returns: The same *result* dict, modified in-place.
     """
-    return _remap_encoding(result, _COMPAT_NAMES)
+    pass
 
 
 # Bidirectional equivalents -- groups where any member is acceptable for any other.
@@ -249,10 +246,7 @@ def is_language_equivalent(expected: str, detected: str) -> bool:
     :param detected: Detected ISO 639-1 language code.
     :returns: ``True`` if the languages are equivalent.
     """
-    if expected == detected:
-        return True
-    group = _LANGUAGE_EQUIV.get(expected)
-    return group is not None and detected in group
+    pass
 
 
 # Pre-built normalized lookups for fast comparison.
@@ -284,32 +278,12 @@ def is_correct(expected: str | None, detected: str | None) -> bool:
     :param detected: The detected encoding name, or ``None``.
     :returns: ``True`` if the detection is acceptable.
     """
-    if expected is None:
-        return detected is None
-    if detected is None:
-        return False
-    norm_exp = lookup_encoding(expected) or expected.lower()
-    norm_det = lookup_encoding(detected) or detected.lower()
-
-    # 1. Exact match
-    if norm_exp == norm_det:
-        return True
-
-    # 2. Bidirectional (same byte-order group)
-    if norm_exp in _NORMALIZED_BIDIR and norm_det in _NORMALIZED_BIDIR[norm_exp]:
-        return True
-
-    # 3. Superset is acceptable (detected is a known superset of expected)
-    return (
-        norm_exp in _NORMALIZED_SUPERSETS
-        and norm_det in _NORMALIZED_SUPERSETS[norm_exp]
-    )
+    pass
 
 
 def _strip_combining(text: str) -> str:
     """NFKD-normalize *text* and strip all combining marks."""
-    nfkd = unicodedata.normalize("NFKD", text)
-    return "".join(c for c in nfkd if not unicodedata.combining(c))
+    pass
 
 
 # Pre-computed symbol pair lookups for O(1) equivalence checks.
@@ -330,12 +304,7 @@ def _chars_equivalent(a: str, b: str) -> bool:
     - Same base letter after stripping combining marks, OR
     - An explicitly listed symbol equivalence (e.g. ¤ ↔ €)
     """
-    if a == b:
-        return True
-    if (a, b) in _EQUIVALENT_SYMBOL_PAIRS:
-        return True
-    # Compare base letters after stripping combining marks.
-    return _strip_combining(a) == _strip_combining(b)
+    pass
 
 
 def is_equivalent_detection(
@@ -361,27 +330,4 @@ def is_equivalent_detection(
     :returns: ``True`` if decoding with *detected* yields functionally identical
         text to decoding with *expected*.
     """
-    if expected is None:
-        return detected is None
-    if detected is None:
-        return False
-
-    norm_exp = lookup_encoding(expected) or expected.lower()
-    norm_det = lookup_encoding(detected) or detected.lower()
-
-    if norm_exp == norm_det:
-        return True
-
-    try:
-        text_exp = data.decode(norm_exp)
-        text_det = data.decode(norm_det)
-    except (UnicodeDecodeError, LookupError):
-        return False
-
-    if text_exp == text_det:
-        return True
-
-    if len(text_exp) != len(text_det):
-        return False
-
-    return all(_chars_equivalent(a, b) for a, b in zip(text_exp, text_det, strict=True))
+    pass

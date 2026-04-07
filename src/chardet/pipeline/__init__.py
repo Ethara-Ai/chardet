@@ -52,12 +52,7 @@ class DetectionResult:
 
         :returns: A dict with ``'encoding'``, ``'confidence'``, ``'language'``, and ``'mime_type'`` keys.
         """
-        return {
-            "encoding": self.encoding,
-            "confidence": self.confidence,
-            "language": self.language,
-            "mime_type": self.mime_type,
-        }
+        pass
 
 
 #: Sentinel result for "no detection" — used by the orchestrator for

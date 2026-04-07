@@ -72,29 +72,7 @@ def detect(  # noqa: PLR0913
     :returns: A dictionary with keys ``"encoding"``, ``"confidence"``, and
         ``"language"``.
     """
-    _warn_deprecated_chunk_size(chunk_size)
-    _validate_max_bytes(max_bytes)
-    prefer_superset = _resolve_prefer_superset(should_rename_legacy, prefer_superset)
-    include = normalize_encodings(include_encodings, "include_encodings")
-    exclude = normalize_encodings(exclude_encodings, "exclude_encodings")
-    no_match = _validate_encoding(no_match_encoding, "no_match_encoding")
-    empty = _validate_encoding(empty_input_encoding, "empty_input_encoding")
-    data = byte_str if isinstance(byte_str, bytes) else bytes(byte_str)
-    results = run_pipeline(
-        data,
-        encoding_era,
-        max_bytes=max_bytes,
-        include_encodings=include,
-        exclude_encodings=exclude,
-        no_match_encoding=no_match,
-        empty_input_encoding=empty,
-    )
-    result = results[0].to_dict()
-    if prefer_superset:
-        apply_preferred_superset(result)
-    if compat_names:
-        apply_compat_names(result)
-    return result
+    pass
 
 
 def detect_all(  # noqa: PLR0913
@@ -142,31 +120,4 @@ def detect_all(  # noqa: PLR0913
         to ``"utf-8"``.
     :returns: A list of dictionaries, sorted by descending confidence.
     """
-    _warn_deprecated_chunk_size(chunk_size)
-    _validate_max_bytes(max_bytes)
-    prefer_superset = _resolve_prefer_superset(should_rename_legacy, prefer_superset)
-    include = normalize_encodings(include_encodings, "include_encodings")
-    exclude = normalize_encodings(exclude_encodings, "exclude_encodings")
-    no_match = _validate_encoding(no_match_encoding, "no_match_encoding")
-    empty = _validate_encoding(empty_input_encoding, "empty_input_encoding")
-    data = byte_str if isinstance(byte_str, bytes) else bytes(byte_str)
-    results = run_pipeline(
-        data,
-        encoding_era,
-        max_bytes=max_bytes,
-        include_encodings=include,
-        exclude_encodings=exclude,
-        no_match_encoding=no_match,
-        empty_input_encoding=empty,
-    )
-    dicts = [r.to_dict() for r in results]
-    if not ignore_threshold:
-        filtered = [d for d in dicts if d["confidence"] > MINIMUM_THRESHOLD]
-        if filtered:
-            dicts = filtered
-    for d in dicts:
-        if prefer_superset:
-            apply_preferred_superset(d)
-        if compat_names:
-            apply_compat_names(d)
-    return sorted(dicts, key=lambda d: d["confidence"], reverse=True)
+    pass
